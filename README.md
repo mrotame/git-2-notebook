@@ -1,123 +1,123 @@
-# Git2Notebook
+# Repo Notebook Sync
 
-Plugin para **Antigravity** e ferramenta de linha de comando em Python que empacota repositórios inteiros em memória e sincroniza o código-fonte e documentos com o **Gemini Notebook** via [`gemini-notebook-mcp-cli`](https://github.com/jacob-bd/gemini-notebook-mcp-cli).
+An **Antigravity** plugin and Python CLI tool that bundles entire repositories in memory and syncs source code and documents to **Gemini Notebook** via [`gemini-notebook-mcp-cli`](https://github.com/jacob-bd/gemini-notebook-mcp-cli).
 
-Projetado para fluxos de pesquisa arquitetural, geração de planos de implementação e desenvolvimento assistido por agentes sem poluir o repositório com arquivos temporários.
-
----
-
-## Principais recursos
-
-- **Empacotamento inteligente em memória:** concatena arquivos de texto em Markdown estruturado com árvore do repositório no topo e detecção automática de linguagem nos blocos de código (ajustando cercas de crases dinamicamente).
-- **Divisão balanceada sem perda de contexto:** respeita limites conservadores por fonte (**300.000 palavras** e **50 MB**), evitando tanto fontes gigantes quanto fragmentação excessiva. Arquivos individuais só são fatiados caso ultrapassem sozinhos o limite.
-- **Filtros de segurança integrados:** ignora automaticamente pastas de ambiente/dependências/build (`venv`, `.venv`, `node_modules`, `.git`, `dist`, `build`, `target`, `vendor`, etc.), arquivos de segredos (`.env`, `*.pem`, `*.key`, `id_rsa` — preservando `.env.example`), lockfiles (`package-lock.json`, `uv.lock`, `Cargo.lock`, etc.) e regras do `.gitignore`.
-- **Suporte a arquivos nativos do Gemini Notebook:** envia automaticamente documentos suportados (`.pdf`, `.docx`, `.pptx`, `.epub`). Imagens e áudios ficam desativados por padrão para economizar slots de fontes e podem ser habilitados sob demanda.
-- **Resync seguro:** todas as fontes enviadas recebem o prefixo `[repo-sync] <nome-do-repo>-`. Ao sincronizar novamente, apenas as fontes antigas daquele repositório são removidas — suas pesquisas manuais, artigos e outros repositórios no mesmo caderno permanecem intactos.
-- **Zero dependências Python externas:** os scripts usam apenas a biblioteca padrão do Python 3.10+ e instalam o CLI `nlm` automaticamente (`uv` → `pipx` → `pip`) caso não esteja presente.
-- **Zero lixo em disco:** os arquivos enviados são gravados em um diretório temporário efêmero e apagados automaticamente ao fim da execução.
+Designed for architectural research, implementation planning, and agent-assisted development workflows without cluttering your repository with temporary files.
 
 ---
 
-## Pré-requisitos
+## Key Features
+
+- **Smart in-memory bundling:** Concatenates text files into structured Markdown with a full repository tree at the top and automatic syntax highlighting detection (dynamically adjusting code fences when files contain backticks).
+- **Balanced splitting with zero context loss:** Enforces conservative per-source limits (**300,000 words** and **50 MB**), avoiding both oversized sources and excessive fragmentation. Individual files are only split if a single file exceeds the limit on its own.
+- **Built-in safety filters:** Automatically ignores environment, dependency, and build directories (`venv`, `.venv`, `node_modules`, `.git`, `dist`, `build`, `target`, `vendor`, etc.), secret files (`.env`, `*.pem`, `*.key`, `id_rsa` — while preserving `.env.example`), lockfiles (`package-lock.json`, `uv.lock`, `Cargo.lock`, etc.), and `.gitignore` rules.
+- **Native Gemini Notebook file support:** Automatically uploads supported documents (`.pdf`, `.docx`, `.pptx`, `.epub`). Images and audio files are disabled by default to preserve source slots and can be enabled on demand.
+- **Safe resync:** Every uploaded source is prefixed with `[repo-sync] <repo-name>-`. On subsequent syncs, only previously managed sources for that repository are removed — your manual research, articles, and other repositories in the same notebook remain untouched.
+- **Zero external Python dependencies:** Uses only the Python 3.10+ standard library and automatically installs the `nlm` CLI (`uv` → `pipx` → `pip`) if it is not already available.
+- **Zero disk clutter:** Uploaded files are written to an ephemeral temporary directory and deleted automatically once execution finishes.
+
+---
+
+## Prerequisites
 
 - **Python 3.10+**
-- **Git** (usado para instalar o `nlm` e respeitar o `.gitignore` do projeto)
-- **Antigravity** *(opcional, caso queira usar como plugin/skill)*
+- **Git** (used to install `nlm` and evaluate `.gitignore` rules)
+- **Antigravity** *(optional, if using as a plugin/skill)*
 
 ---
 
-## Instalação
+## Installation
 
-### Como plugin no Antigravity
+### As an Antigravity Plugin
 
-Diretamente do GitHub:
+Directly from GitHub:
 
 ```bash
-agy plugin install [https://github.com/](https://github.com/)<seu-usuario>/<seu-repositorio>
+agy plugin install [https://github.com/](https://github.com/)<your-username>/<your-repo>
 ```
 
-Ou a partir de um clone local:
+Or from a local clone:
 
 ```bash
-git clone [https://github.com/](https://github.com/)<seu-usuario>/<seu-repositorio>.git
-cd <seu-repositorio>
+git clone [https://github.com/](https://github.com/)<your-username>/<your-repo>.git
+cd <your-repo>
 agy plugin install .
 ```
 
-### Uso direto via CLI (sem Antigravity)
+### Standalone CLI (without Antigravity)
 
-Basta clonar o repositório e executar `skills/sync-notebook/scripts/main.py` com Python 3 a partir da raiz do projeto que deseja sincronizar.
+Clone the repository and run `skills/sync-notebook/scripts/main.py` with Python 3 from the root of the project you want to sync.
 
 ---
 
-## Uso
+## Usage
 
 ### 1. Via Antigravity (Skill)
 
-Abra qualquer projeto no Antigravity e peça:
+Open any project in Antigravity and ask:
 
-> Sincronizar este repositório com o Gemini Notebook
+> Sync this repository with Gemini Notebook
 
-Para direcionar a um notebook específico (e salvar a escolha no projeto):
+To target a specific notebook (and save the setting in the project):
 
-> Sincronizar este repositório no notebook "Arquitetura Backend"
+> Sync this repository to the "Backend Architecture" notebook
 
-Para incluir imagens ou áudios suportados:
+To include supported images or audio files:
 
-> Sincronizar este repositório com o Gemini Notebook incluindo imagens
+> Sync this repository with Gemini Notebook including images
 
-### 2. Via terminal (CLI)
+### 2. Via Terminal (CLI)
 
-Execute na raiz do projeto que deseja sincronizar:
+Run from the root of the project you want to sync:
 
 ```bash
-python3 /caminho/para/skills/sync-notebook/scripts/main.py
+python3 /path/to/skills/sync-notebook/scripts/main.py
 ```
 
-#### Opções disponíveis
+#### Available Options
 
-| Flag | Descrição | Padrão |
+| Flag | Description | Default |
 | :--- | :--- | :--- |
-| `--repo-dir <caminho>` | Diretório do repositório a sincronizar | Diretório atual (`os.getcwd()`) |
-| `--notebook <nome>` | Nome do Gemini Notebook (salvo automaticamente em `AGENTS.md` ou `CLAUDE.md`) | Config salva ou nome da pasta |
-| `--include-images` | Inclui imagens suportadas (`.png`, `.jpg`, `.webp`, etc.) | Desativado |
-| `--include-audio` | Inclui áudios suportados (`.mp3`, `.wav`, `.m4a`, etc.) | Desativado |
-| `--no-gitignore` | Desativa a filtragem via `.gitignore` | `.gitignore` ativo |
-| `--auto-login` | Abre o navegador automaticamente via `nlm login` se não houver sessão ativa | Desativado |
+| `--repo-dir <path>` | Path to the repository to sync | Current working directory (`os.getcwd()`) |
+| `--notebook <name>` | Gemini Notebook name (automatically saved to `AGENTS.md` or `CLAUDE.md`) | Saved config or folder name |
+| `--include-images` | Include supported image files (`.png`, `.jpg`, `.webp`, etc.) | Disabled |
+| `--include-audio` | Include supported audio files (`.mp3`, `.wav`, `.m4a`, etc.) | Disabled |
+| `--no-gitignore` | Disable `.gitignore` filtering during scanning | `.gitignore` enabled |
+| `--auto-login` | Automatically open the browser via `nlm login` if no active session is found | Disabled |
 
-A saída é sempre um **JSON estruturado** no `stdout` com o status da operação, resumo de arquivos/palavras e detalhes das fontes removidas e enviadas.
-
----
-
-## Resolução do nome do Notebook
-
-O script define qual Gemini Notebook usar seguindo esta ordem de prioridade:
-
-1. **Parâmetro `--notebook "<nome>"`:** usa o nome informado e grava `NotebookLM: <nome>` em `AGENTS.md` (se existir), senão em `CLAUDE.md` (se existir), ou cria `AGENTS.md`.
-2. **Arquivo de configuração existente:** lê a linha `NotebookLM: <nome>` em `AGENTS.md` ou `CLAUDE.md`.
-3. **Nome da pasta do repositório:** fallback automático caso nenhum nome tenha sido configurado.
-
-Se não existir um notebook com o nome resolvido na sua conta, o script cria um novo automaticamente.
+The output is always a **structured JSON** payload on `stdout` containing the operation status, file/word counts, and details of deleted and uploaded sources.
 
 ---
 
-## Autenticação
+## Notebook Name Resolution
 
-O plugin compartilha as mesmas credenciais locais do servidor MCP `gemini-notebook-mcp-cli` (salvas em `~/.notebooklm-mcp-cli/profiles/`).
+The script determines which Gemini Notebook to use in the following priority order:
 
-- Se você já usa o MCP autenticado na máquina, nenhum login adicional é necessário.
-- Caso não exista sessão ativa (ou os cookies tenham expirado), o script retorna `"status": "auth_required"` antes de varrer o repositório.
-- Para autenticar uma única vez no terminal:
+1. **`--notebook "<name>"` flag:** Uses the provided name and writes `NotebookLM: <name>` to `AGENTS.md` (if it exists), otherwise `CLAUDE.md` (if it exists), or creates `AGENTS.md`.
+2. **Existing configuration file:** Reads the `NotebookLM: <name>` line from `AGENTS.md` or `CLAUDE.md`.
+3. **Repository folder name:** Automatic fallback if no notebook name has been configured.
+
+If no notebook with the resolved name exists in your account, the script creates one automatically.
+
+---
+
+## Authentication
+
+This plugin shares local credentials with the `gemini-notebook-mcp-cli` MCP server (stored in `~/.notebooklm-mcp-cli/profiles/`).
+
+- If you already use the authenticated MCP server on your machine, no extra login is required.
+- If there is no active session (or cookies have expired), the script returns `"status": "auth_required"` before scanning the repository.
+- To authenticate once from the terminal:
 
 ```bash
 nlm login --storage protected
 ```
 
-Ou execute o script com `--auto-login` para abrir o navegador e continuar o sync automaticamente após o login.
+Or run the script with `--auto-login` to open the browser and automatically continue syncing after login completes.
 
 ---
 
-## Estrutura do projeto
+## Project Structure
 
 ```text
 .
@@ -128,12 +128,12 @@ Ou execute o script com `--auto-login` para abrir o navegador e continuar o sync
 │   └── sync-notebook/
 │       ├── SKILL.md
 │       └── scripts/
-│           ├── main.py              # Orquestrador principal e CLI
-│           ├── nlm_installer.py     # Verifica/instala o gemini-notebook-mcp-cli
-│           ├── nlm_auth.py          # Verifica sessão e gerencia login
-│           ├── repo_scanner.py      # Varre o repo filtrando segredos, lockfiles e .gitignore
-│           ├── markdown_bundler.py  # Empacota texto em fontes Markdown balanceadas
-│           └── nlm_sync.py          # Cria/busca notebook, limpa prefixo e envia fontes
+│           ├── main.py              # Main orchestrator and CLI entry point
+│           ├── nlm_installer.py     # Checks and installs gemini-notebook-mcp-cli
+│           ├── nlm_auth.py          # Session verification and login handling
+│           ├── repo_scanner.py      # Scans repo while filtering secrets, lockfiles, and .gitignore
+│           ├── markdown_bundler.py  # Bundles text files into balanced Markdown sources
+│           └── nlm_sync.py          # Finds/creates notebook, cleans managed prefix, and uploads sources
 └── tests/
     ├── test_nlm_installer.py
     ├── test_nlm_auth.py
@@ -144,9 +144,9 @@ Ou execute o script com `--auto-login` para abrir o navegador e continuar o sync
 
 ---
 
-## Testes
+## Tests
 
-O projeto utiliza apenas o módulo nativo `unittest` do Python. Para rodar toda a suíte:
+The project relies solely on Python's built-in `unittest` module. Run the full test suite with:
 
 ```bash
 python3 -m unittest discover -s tests -v
