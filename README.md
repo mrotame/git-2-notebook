@@ -1,4 +1,4 @@
-# Repo Notebook Sync
+# Git2Notebook
 
 Plugin para **Antigravity** e ferramenta de linha de comando em Python que empacota repositórios inteiros em memória e sincroniza o código-fonte e documentos com o **Gemini Notebook** via [`gemini-notebook-mcp-cli`](https://github.com/jacob-bd/gemini-notebook-mcp-cli).
 
