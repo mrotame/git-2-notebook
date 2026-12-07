@@ -6,18 +6,6 @@ Designed for architectural research, implementation planning, and agent-assisted
 
 ---
 
-## Key Features
-
-- **Smart in-memory bundling:** Concatenates text files into structured Markdown with a full repository tree at the top and automatic syntax highlighting detection (dynamically adjusting code fences when files contain backticks).
-- **Balanced splitting with zero context loss:** Enforces conservative per-source limits (**300,000 words** and **50 MB**), avoiding both oversized sources and excessive fragmentation. Individual files are only split if a single file exceeds the limit on its own.
-- **Built-in safety filters:** Automatically ignores environment, dependency, and build directories (`venv`, `.venv`, `node_modules`, `.git`, `dist`, `build`, `target`, `vendor`, etc.), secret files (`.env`, `*.pem`, `*.key`, `id_rsa` — while preserving `.env.example`), lockfiles (`package-lock.json`, `uv.lock`, `Cargo.lock`, etc.), and `.gitignore` rules.
-- **Native Gemini Notebook file support:** Automatically uploads supported documents (`.pdf`, `.docx`, `.pptx`, `.epub`). Images and audio files are disabled by default to preserve source slots and can be enabled on demand.
-- **Safe resync:** Every uploaded source is prefixed with `[repo-sync] <repo-name>-`. On subsequent syncs, only previously managed sources for that repository are removed — your manual research, articles, and other repositories in the same notebook remain untouched.
-- **Zero external Python dependencies:** Uses only the Python 3.10+ standard library and automatically installs the `nlm` CLI (`uv` → `pipx` → `pip`) if it is not already available.
-- **Zero disk clutter:** Uploaded files are written to an ephemeral temporary directory and deleted automatically once execution finishes.
-
----
-
 ## Prerequisites
 
 - **Python 3.10+**
@@ -114,6 +102,18 @@ nlm login --storage protected
 ```
 
 Or run the script with `--auto-login` to open the browser and automatically continue syncing after login completes.
+
+---
+
+## Key Features
+
+- **Smart in-memory bundling:** Concatenates text files into structured Markdown with a full repository tree at the top and automatic syntax highlighting detection (dynamically adjusting code fences when files contain backticks).
+- **Balanced splitting with zero context loss:** Enforces conservative per-source limits (**300,000 words** and **50 MB**), avoiding both oversized sources and excessive fragmentation. Individual files are only split if a single file exceeds the limit on its own.
+- **Built-in safety filters:** Automatically ignores environment, dependency, and build directories (`venv`, `.venv`, `node_modules`, `.git`, `dist`, `build`, `target`, `vendor`, etc.), secret files (`.env`, `*.pem`, `*.key`, `id_rsa` — while preserving `.env.example`), lockfiles (`package-lock.json`, `uv.lock`, `Cargo.lock`, etc.), and `.gitignore` rules.
+- **Native Gemini Notebook file support:** Automatically uploads supported documents (`.pdf`, `.docx`, `.pptx`, `.epub`). Images and audio files are disabled by default to preserve source slots and can be enabled on demand.
+- **Safe resync:** Every uploaded source is prefixed with `[repo-sync] <repo-name>-`. On subsequent syncs, only previously managed sources for that repository are removed — your manual research, articles, and other repositories in the same notebook remain untouched.
+- **Zero external Python dependencies:** Uses only the Python 3.10+ standard library and automatically installs the `nlm` CLI (`uv` → `pipx` → `pip`) if it is not already available.
+- **Zero disk clutter:** Uploaded files are written to an ephemeral temporary directory and deleted automatically once execution finishes.
 
 ---
 
