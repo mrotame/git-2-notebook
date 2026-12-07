@@ -1,0 +1,10 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "repo-notebook-sync",
+  "displayName": "Repo Notebook Sync",
+  "version": "0.1.0",
+  "description": "Empacota o repositório atual e sincroniza com o Gemini Notebook.",
+  "suggestedPrompts": [
+    "Rodar o teste de sincronização do repositório"
+  ]
+}
